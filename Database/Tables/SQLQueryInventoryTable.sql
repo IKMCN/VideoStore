@@ -1,0 +1,7 @@
+CREATE TABLE Inventory (
+Id INT IDENTITY (1,1) PRIMARY KEY,
+Barcode INT NOT NULL,
+FilmId INT NOT NULL,
+RentalStatus VARCHAR(20) NOT NULL,
+CONSTRAINT FK_Inventory_Film FOREIGN KEY (FilmId) REFERENCES dbo.Film(Id)
+);

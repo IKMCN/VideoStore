@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="VideoStore.ClassLibrary/VideoStore.ClassLibrary.csproj" />
+  <Project Path="VideoStore.ConsoleApp/VideoStore.ConsoleApp.csproj" />
+  <Project Path="Videstore.Api/Videstore.Api.csproj" />
+</Solution>

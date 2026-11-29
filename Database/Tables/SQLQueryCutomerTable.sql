@@ -1,0 +1,8 @@
+CREATE TABLE Customer (
+Id INT IDENTITY(1,1) PRIMARY KEY,
+MemberNumber INT,
+Balance DECIMAL(5,2),
+FirstName NVARCHAR(50),
+LastName NVARCHAR(50),
+Email NVARCHAR(50),
+);
