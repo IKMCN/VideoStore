@@ -56,5 +56,25 @@ namespace VideoStore.ClassLibrary.Data
 
             return results.FirstOrDefault();   // null = no film with that Id
         }
+
+        public async Task<int> DeleteFilm(int filmId)
+        {
+            var results = await _db.LoadData<int, dynamic>(
+                "dbo.spFilm_Delete",
+                new { Id = filmId },
+                connectionStringName);
+
+            return results.FirstOrDefault();   // 1 deleted, 0 not found, -1 has copies
+        }
+
+        public async Task<FilmModel?> GetFilmById(int filmId)
+        {
+            var results = await _db.LoadData<FilmModel, dynamic>(
+                "dbo.spFilm_GetById",
+                new { Id = filmId },
+                connectionStringName);
+
+            return results.FirstOrDefault();   // null = no film with that Id
+        }
     }
 }

@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using VideoStore.ClassLibrary.Data;
 using VideoStore.ClassLibrary.Models;
 
@@ -36,7 +35,7 @@ namespace Videstore.Api.Controllers
                 return Problem("The film could not be created.");
             }
 
-            return StatusCode(201, created);   // 201 + the new film, with its Id
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);   // 201 + Location header
         }
 
 
@@ -56,6 +55,35 @@ namespace Videstore.Api.Controllers
             }
 
             return Ok(updated);
+        }
+
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            int result = await _filmData.DeleteFilm(id);
+
+            return result switch
+            {
+                1 => NoContent(),                                                      // 204 deleted
+                0 => NotFound(),                                                       // 404 no such film
+                -1 => Conflict("This film has copies in stock and can't be deleted."),  // 409
+                _ => Problem("Unexpected result deleting the film.")
+            };
+        }
+
+        // GET /api/films/5
+        [HttpGet("{id}")]
+        public async Task<ActionResult<FilmModel>> GetById(int id)
+        {
+            var film = await _filmData.GetFilmById(id);
+
+            if (film is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(film);
         }
     }
 }

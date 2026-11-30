@@ -7,5 +7,7 @@ namespace VideoStore.ClassLibrary.Data
         Task<FilmModel?> CreateFilm(FilmModel film);
         Task<List<FilmModel>> GetAll();
         Task<FilmModel?> UpdateFilm(FilmModel film);
+        Task<int> DeleteFilm(int filmId);
+        Task<FilmModel?> GetFilmById(int filmId);
     }
 }
