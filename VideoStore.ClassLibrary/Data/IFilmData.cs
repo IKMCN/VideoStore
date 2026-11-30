@@ -4,9 +4,8 @@ namespace VideoStore.ClassLibrary.Data
 {
     public interface IFilmData
     {
-        void CreateFilm(FilmModel film);
-        List<FilmModel> GetAll();
-        FilmModel GetFilm(int id);
-        FilmModel GetFilm(string title);
+        Task<FilmModel?> CreateFilm(FilmModel film);
+        Task<List<FilmModel>> GetAll();
+        Task<FilmModel?> UpdateFilm(FilmModel film);
     }
 }

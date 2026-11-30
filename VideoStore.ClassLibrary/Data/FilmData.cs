@@ -16,49 +16,45 @@ namespace VideoStore.ClassLibrary.Data
             _db = db;
         }
 
-        public void CreateFilm(FilmModel film)
-        //public void CreateFilm(string Title, string Genre, string Rating, int ReleaseYear, int RunningTimeMins, decimal RentalPrice)
+        public async Task<FilmModel?> CreateFilm(FilmModel film)
         {
-            _db.SaveData("dbo.spFilm_Insert",
-                             new
-                             {
-                                 film.Title,
-                                 film.Genre,
-                                 film.Rating,
-                                 film.ReleaseYear,
-                                 film.RunningTimeMins,
-                                 film.RentalPrice
-                             },
-                             connectionStringName,
-                             true);
-        }
+            var results = await _db.LoadData<FilmModel, dynamic>(
+                "dbo.spFilm_Insert",
+                new
+                {
+                    film.Title,
+                    film.Genre,
+                    film.Rating,
+                    film.ReleaseYear,
+                    film.RunningTimeMins,
+                    film.RentalPrice
+                },
+                connectionStringName);
 
-        public FilmModel GetFilm(int id)
-        {
-            var results = _db.LoadData<FilmModel, dynamic>("dbo.spFilms_GetById",
-                                                           new { Id = id },
-                                                           connectionStringName,
-                                                           true);
             return results.FirstOrDefault();
         }
 
-        public FilmModel GetFilm(string title)
+        public Task<List<FilmModel>> GetAll() =>
+            _db.LoadData<FilmModel, dynamic>("dbo.spFilm_GetAll", new { }, connectionStringName);
+
+
+        public async Task<FilmModel?> UpdateFilm(FilmModel film)
         {
-            var results = _db.LoadData<FilmModel, dynamic>("dbo.spFilms_GetByTitle",
-                                                           new { Title = title },
-                                                           connectionStringName,
-                                                           true);
-            return results.FirstOrDefault();
+            var results = await _db.LoadData<FilmModel, dynamic>(
+                "dbo.spFilm_Update",
+                new
+                {
+                    film.Id,
+                    film.Title,
+                    film.Genre,
+                    film.Rating,
+                    film.ReleaseYear,
+                    film.RunningTimeMins,
+                    film.RentalPrice
+                },
+                connectionStringName);
+
+            return results.FirstOrDefault();   // null = no film with that Id
         }
-
-        public List<FilmModel> GetAll()
-        {
-            return _db.LoadData<FilmModel, dynamic>("dbo.spFilm_GetAll",
-                                                           new { },
-                                                           connectionStringName,
-                                                           true);
-
-        }
-
     }
 }

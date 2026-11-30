@@ -6,7 +6,7 @@ using Microsoft.Data.SqlClient;
 
 namespace VideoStore.ClassLibrary.Databases
 {
-    public class SqlDataAccess: ISqlDataAccess
+    public class SqlDataAccess : ISqlDataAccess
     {
         private readonly IConfiguration _config;
 
@@ -15,42 +15,36 @@ namespace VideoStore.ClassLibrary.Databases
             _config = config;
         }
 
-        public List<T> LoadData<T, U>(string sqlStatement,
-                                      U parameters,
-                                      string connectionStringName,
-                                      bool isStoredProcedure = false)
+        public async Task<List<T>> LoadData<T, U>(
+                string storedProcedure,
+                U parameters,
+                string connectionStringName)
         {
             string connectionString = _config.GetConnectionString(connectionStringName);
-            CommandType commandType = CommandType.Text;
 
-            if (isStoredProcedure == true)
-            {
-                commandType = CommandType.StoredProcedure;
-            }
+            using IDbConnection connection = new SqlConnection(connectionString);
 
-            using (IDbConnection connection = new SqlConnection(connectionString))
-            {
-                List<T> rows = connection.Query<T>(sqlStatement, parameters, commandType: commandType).ToList();
-                return rows;
-            }
+            var rows = await connection.QueryAsync<T>(storedProcedure, parameters,
+                commandType: CommandType.StoredProcedure);
+
+            return rows.ToList();
         }
-        public void SaveData<T>(string sqlStatement,
-                                T parameters,
-                                string connectionStringName,
-                                bool isStoredProcedure = false)
+
+        public async Task SaveData<T>(  // FIXED: Added async
+            string storedProcedure,
+            T parameters,
+            string connectionStringName)
         {
             string connectionString = _config.GetConnectionString(connectionStringName);
-            CommandType commandType = CommandType.Text;
 
-            if (isStoredProcedure == true)
-            {
-                commandType = CommandType.StoredProcedure;
-            }
+            using IDbConnection connection = new SqlConnection(connectionString);
 
-            using (IDbConnection connection = new SqlConnection(connectionString))
-            {
-                connection.Execute(sqlStatement, parameters, commandType: commandType);
-            }
+            // FIXED: Added await - this ensures the operation completes 
+            // before the connection is disposed
+            await connection.ExecuteAsync(
+                storedProcedure,
+                parameters,
+                commandType: CommandType.StoredProcedure);
         }
     }
 }

@@ -1,19 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace VideoStore.ClassLibrary.Databases
+﻿namespace VideoStore.ClassLibrary.Databases
 {
     public interface ISqlDataAccess
     {
-        List<T> LoadData<T, U>(string sqlStatement,
-                               U parameters,
-                               string connectionStringName,
-                               bool isStoredProcedure = false);
-
-        void SaveData<T>(string sqlStatement,
-                         T parameters,
-                         string connectionStringName,
-                         bool isStoredProcedure = false);
+        Task<List<T>> LoadData<T, U>(string storedProcedure, U parameters, string connectionStringName);
+        Task SaveData<T>(string storedProcedure, T parameters, string connectionStringName);
     }
 }

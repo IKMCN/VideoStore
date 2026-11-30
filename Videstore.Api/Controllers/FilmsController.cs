@@ -19,20 +19,43 @@ namespace Videstore.Api.Controllers
 
         // GET /api/films
         [HttpGet]
-        public ActionResult<List<FilmModel>> GetAll()
+        public async Task<ActionResult<List<FilmModel>>> GetAll()
         {
-            var films = _filmData.GetAll();
-            return Ok(films);       // 200 + JSON list
+            var films = await _filmData.GetAll();
+            return Ok(films);
         }
 
         // POST /api/films
         [HttpPost]
-        public IActionResult Insert([FromBody] FilmModel film)
+        public async Task<IActionResult> Insert([FromBody] FilmModel film)
         {
-            _filmData.CreateFilm(film);
-            //to be implemented
-            //CreatedAtAction(nameof(GetById), new { id }, film);
-            return StatusCode(201); // 201 Created
+            var created = await _filmData.CreateFilm(film);
+
+            if (created is null)
+            {
+                return Problem("The film could not be created.");
+            }
+
+            return StatusCode(201, created);   // 201 + the new film, with its Id
+        }
+
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, [FromBody] FilmModel film)
+        {
+            if (id != film.Id)
+            {
+                return BadRequest("The id in the URL doesn't match the id in the body.");
+            }
+
+            var updated = await _filmData.UpdateFilm(film);
+
+            if (updated is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(updated);
         }
     }
 }
