@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build">
+  <Sdk Name="Microsoft.Build.Sql" Version="2.4.0" />
+  <PropertyGroup>
+    <Name>VideoStore.Database</Name>
+    <DSP>Microsoft.Data.Tools.Schema.Sql.Sql160DatabaseSchemaProvider</DSP>
+    <ModelCollation>1033, CI</ModelCollation>
+    <ProjectGuid>E2F1A681-A320-40BF-9013-1C95F723154F</ProjectGuid>
+  </PropertyGroup>
+  <ItemGroup>
+  <Build Remove="Scripts\**" />
+  <PostDeploy Include="Scripts\Script.PostDeployment.sql" />
+</ItemGroup>
+</Project>

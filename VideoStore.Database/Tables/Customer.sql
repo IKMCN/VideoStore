@@ -1,0 +1,9 @@
+CREATE TABLE dbo.Customer
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    MemberNumber INT NOT NULL UNIQUE,
+    FirstName NVARCHAR(50) NOT NULL,
+    LastName NVARCHAR(50) NOT NULL,
+    Email NVARCHAR(100) NOT NULL,
+    Balance DECIMAL(5,2) NOT NULL DEFAULT 0
+);
