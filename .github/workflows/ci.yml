@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:        # adds a "Run workflow" button on the Actions tab
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    env:
+      SA_PASSWORD: ${{ secrets.SQL_SA_PASSWORD }}
+
+    # A throwaway SQL Server 2022, started before the steps and removed afterwards.
+    # Same image as the local Docker container; the database project targets Sql160 (2022).
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: ${{ secrets.SQL_SA_PASSWORD }}
+        ports:
+          - 1433:1433
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build everything (API, library, database project)
+        run: dotnet build -c Release
+
+      - name: Install SqlPackage
+        run: |
+          dotnet tool install -g microsoft.sqlpackage
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - name: Wait for SQL Server to be ready
+        run: |
+          for i in $(seq 1 30); do
+            for tools in /opt/mssql-tools18/bin /opt/mssql-tools/bin; do
+              if docker exec "${{ job.services.sqlserver.id }}" "$tools/sqlcmd" \
+                   -S localhost -U sa -P "$SA_PASSWORD" -C -Q "SELECT 1" > /dev/null 2>&1; then
+                echo "SQL Server is ready"
+                exit 0
+              fi
+            done
+            echo "Waiting for SQL Server ($i)..."
+            sleep 2
+          done
+          echo "SQL Server did not start. Its log:"
+          docker logs "${{ job.services.sqlserver.id }}"
+          exit 1
+
+      - name: Publish the database (tables, stored procedures, test data)
+        run: |
+          sqlpackage /Action:Publish \
+            /SourceFile:"VideoStore.Database/bin/Release/VideoStore.Database.dacpac" \
+            /TargetConnectionString:"Server=localhost,1433;Database=Videostore;User Id=sa;Password=$SA_PASSWORD;TrustServerCertificate=True"
+
+      - name: Start the API
+        env:
+          ASPNETCORE_URLS: http://localhost:5000
+          ConnectionStrings__SqlDb: Server=localhost,1433;Database=Videostore;User Id=sa;Password=${{ secrets.SQL_SA_PASSWORD }};TrustServerCertificate=True
+        run: |
+          nohup dotnet run --project Videstore.Api -c Release --no-build --no-launch-profile > api.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://localhost:5000/api/films; then
+              echo "API is up"
+              exit 0
+            fi
+            echo "Waiting for the API ($i)..."
+            sleep 2
+          done
+          echo "API did not start. Its log:"
+          cat api.log
+          exit 1
+
+      - name: Smoke test film CRUD
+        run: bash .github/scripts/smoke-test.sh http://localhost:5000
+
+      - name: Show the API log if anything failed
+        if: failure()
+        run: cat api.log || true

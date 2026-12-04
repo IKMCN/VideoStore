@@ -1,0 +1,3 @@
+# Shell scripts must keep Linux line endings, or bash on the CI runner
+# fails with "$'\r': command not found" after they're edited on Windows.
+*.sh text eol=lf
