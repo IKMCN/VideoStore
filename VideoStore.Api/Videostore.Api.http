@@ -1,6 +1,0 @@
-@Videstore.Api_HostAddress = http://localhost:5154
-
-GET {{Videstore.Api_HostAddress}}/api/films/
-Accept: application/json
-
-###
