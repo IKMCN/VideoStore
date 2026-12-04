@@ -2,7 +2,7 @@
 using VideoStore.ClassLibrary.Data;
 using VideoStore.ClassLibrary.Models;
 
-namespace Videstore.Api.Controllers
+namespace VideoStore.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

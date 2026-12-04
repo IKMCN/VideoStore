@@ -69,7 +69,7 @@ jobs:
           ASPNETCORE_URLS: http://localhost:5000
           ConnectionStrings__SqlDb: Server=localhost,1433;Database=Videostore;User Id=sa;Password=${{ secrets.SQL_SA_PASSWORD }};TrustServerCertificate=True
         run: |
-          nohup dotnet run --project Videstore.Api -c Release --no-build --no-launch-profile > api.log 2>&1 &
+          nohup dotnet run --project VideoStore.Api -c Release --no-build --no-launch-profile > api.log 2>&1 &
           for i in $(seq 1 30); do
             if curl -s -o /dev/null http://localhost:5000/api/films; then
               echo "API is up"
