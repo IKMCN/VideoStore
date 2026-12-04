@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="VideoStore.ClassLibrary/VideoStore.ClassLibrary.csproj" />
   <Project Path="VideoStore.Api/VideoStore.Api.csproj" />
+  <Project Path="VideoStore.Database/VideoStore.Database.sqlproj" Type="42ea0dbd-9cf1-443e-919e-be9c484e4577" />
 </Solution>
