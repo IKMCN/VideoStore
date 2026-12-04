@@ -20,7 +20,7 @@ namespace VideoStore.ClassLibrary.Databases
                 U parameters,
                 string connectionStringName)
         {
-            string connectionString = _config.GetConnectionString(connectionStringName);
+            string connectionString = GetConnectionString(connectionStringName);
 
             using IDbConnection connection = new SqlConnection(connectionString);
 
@@ -35,7 +35,7 @@ namespace VideoStore.ClassLibrary.Databases
             T parameters,
             string connectionStringName)
         {
-            string connectionString = _config.GetConnectionString(connectionStringName);
+            string connectionString = GetConnectionString(connectionStringName);
 
             using IDbConnection connection = new SqlConnection(connectionString);
 
@@ -45,6 +45,11 @@ namespace VideoStore.ClassLibrary.Databases
                 storedProcedure,
                 parameters,
                 commandType: CommandType.StoredProcedure);
+        }
+        private string GetConnectionString(string connectionStringName)
+        {
+            return _config.GetConnectionString(connectionStringName)
+                ?? throw new InvalidOperationException($"Connection string '{connectionStringName}' was not found.");
         }
     }
 }
